@@ -2,12 +2,12 @@
 
 Change the site's shared design through the same GeneratePress settings, Elements and GenerateBlocks Global Styles that WordPress editors use. Ask an authenticated assistant to inspect the current design, make a specific change and read it back.
 
-[![Release 1.1.72](https://img.shields.io/badge/release-1.1.72-blue.svg)](https://downloads.devenia.com/mcp-abilities-generatepress.zip)
+[![Release 1.1.73](https://img.shields.io/badge/release-1.1.73-blue.svg)](https://downloads.devenia.com/mcp-abilities-generatepress.zip)
 [![License: GPL v2 or later](https://img.shields.io/badge/license-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress 6.9+](https://img.shields.io/badge/WordPress-6.9%2B-blue.svg)](https://wordpress.org/)
 [![PHP 8.0+](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://www.php.net/)
 
-**Stable tag:** 1.1.72
+**Stable tag:** 1.1.73
 
 **Tested up to:** WordPress 7.2
 
@@ -171,6 +171,10 @@ Download the [plugin ZIP](https://downloads.devenia.com/mcp-abilities-generatepr
 
 ## Recent Changes
 
+
+### 1.1.73
+
+- Allow independent glyph supplements for multiple document languages.
 
 ### 1.1.72
 

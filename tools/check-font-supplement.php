@@ -57,7 +57,27 @@ if ( ! str_starts_with( $result, $original )
 	throw new RuntimeException( 'The restricted faces and language rule do not match the fixture.' );
 }
 
-$GLOBALS['font_supplement']['language'] = 'vi, :root';
+$vietnamese = $GLOBALS['font_supplement'];
+$polish     = array_replace(
+	$vietnamese,
+	array(
+		'language'   => 'pl',
+		'codepoints' => array( 'normal' => array( 0x0107 ), 'italic' => array( 0x0142 ) ),
+	)
+);
+$invalid = array_replace( $polish, array( 'language' => 'pl, :root' ) );
+
+$GLOBALS['font_supplement'] = array( $vietnamese, $polish, $invalid );
+$combined = $filter( $original, $fonts );
+if ( ! str_starts_with( $combined, $result )
+	|| ! str_contains( $combined, ':root:lang(pl) { --gp-font--sample: "mcp-gp-supplement1-sample-extra", "Sample", serif; }' )
+	|| ! str_contains( $combined, "font-family: \"mcp-gp-supplement1-sample-extra\";\n\tfont-style: normal;\n\tsrc: url('https://example.org/normal.woff2');\n\tunicode-range: U+0107;" )
+	|| ! str_contains( $combined, "font-family: \"mcp-gp-supplement1-sample-extra\";\n\tfont-style: italic;\n\tsrc: url('https://example.org/italic.woff2');\n\tunicode-range: U+0142;" )
+	|| 2 !== substr_count( $combined, ':root:lang(' ) ) {
+	throw new RuntimeException( 'Each language must receive its own restricted faces, even when sharing a font source.' );
+}
+
+$GLOBALS['font_supplement'] = $invalid;
 if ( $original !== $filter( $original, $fonts ) ) {
 	throw new RuntimeException( 'An invalid language changed the original CSS.' );
 }

@@ -3,7 +3,7 @@ Contributors: basicus
 Tags: mcp, generatepress, theme, ai, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.1.72
+Stable tag: 1.1.73
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -55,6 +55,9 @@ For update notifications in WordPress, install [Devenia MCP Updater](https://dow
 4. Activate the plugin
 
 == Changelog ==
+
+= 1.1.73 =
+* Allow independent glyph supplements for multiple document languages.
 
 = 1.1.72 =
 * Support opt-in language-specific glyph coverage from locally registered GeneratePress fonts.

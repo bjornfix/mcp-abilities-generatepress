@@ -14,8 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Append restricted faces from a separate Font Library family.
  *
- * The opt-in option names two registered font slugs, an HTML language tag,
- * and the missing Unicode code points for each font style.
+ * The opt-in option accepts one entry or a list of entries. Each names two
+ * registered font slugs, a language tag and the missing code points per style.
  *
  * @param string $css   Native Font Library stylesheet.
  * @param array  $fonts Native Font Library font records.
@@ -27,6 +27,27 @@ function mcp_abilities_generatepress_append_font_supplement( string $css, array 
 		return $css;
 	}
 
+	$entries       = isset( $config['language'] ) ? array( $config ) : array_values( $config );
+	$fonts_by_slug = array_column( $fonts, null, 'slug' );
+	foreach ( $entries as $position => $entry ) {
+		if ( is_array( $entry ) ) {
+			$css .= mcp_abilities_generatepress_font_supplement_css( $entry, $fonts_by_slug, $position );
+		}
+	}
+
+	return $css;
+}
+add_filter( 'generatepress_font_css', 'mcp_abilities_generatepress_append_font_supplement', 10, 2 );
+
+/**
+ * Render the restricted faces and language selector for one entry.
+ *
+ * @param array $config        Supplement configuration.
+ * @param array $fonts_by_slug Font Library records indexed by slug.
+ * @param int   $position      Entry position, to isolate faces that share a registered source.
+ * @return string
+ */
+function mcp_abilities_generatepress_font_supplement_css( array $config, array $fonts_by_slug, int $position ): string {
 	$language        = $config['language'] ?? '';
 	$base_slug       = $config['base'] ?? '';
 	$supplement_slug = $config['supplement'] ?? '';
@@ -35,10 +56,9 @@ function mcp_abilities_generatepress_append_font_supplement( string $css, array 
 	if ( ! is_string( $language ) || ! preg_match( '/\A[a-z]{2,8}(?:-[a-z0-9]{1,8})*\z/i', $language )
 		|| ! is_string( $base_slug ) || ! is_string( $supplement_slug ) || $base_slug === $supplement_slug
 		|| ! is_array( $codepoints ) ) {
-		return $css;
+		return '';
 	}
 
-	$fonts_by_slug = array_column( $fonts, null, 'slug' );
 	$base          = $fonts_by_slug[ $base_slug ] ?? array();
 	$supplement    = $fonts_by_slug[ $supplement_slug ] ?? array();
 	$base_variable = $base['cssVariable'] ?? '';
@@ -49,10 +69,10 @@ function mcp_abilities_generatepress_append_font_supplement( string $css, array 
 		|| ! preg_match( '/\A--[a-z][a-z0-9-]*\z/i', $base_variable )
 		|| ! preg_match( '/\A[a-z0-9][a-z0-9-]*\z/', $supplement_slug )
 		|| ! is_array( $variants ) ) {
-		return $css;
+		return '';
 	}
 
-	$family = 'mcp-gp-supplement-' . $supplement_slug;
+	$family = sprintf( 'mcp-gp-supplement%s-%s', $position ?: '', $supplement_slug );
 	$faces  = '';
 	foreach ( $variants as $variant ) {
 		$points = $codepoints[ $variant['fontStyle'] ] ?? array();
@@ -63,7 +83,7 @@ function mcp_abilities_generatepress_append_font_supplement( string $css, array 
 		$ranges = array();
 		foreach ( $points as $point ) {
 			if ( ! is_int( $point ) || $point < 0 || $point > 0x10FFFF ) {
-				return $css;
+				return '';
 			}
 			$ranges[] = sprintf( 'U+%04X', $point );
 		}
@@ -73,16 +93,15 @@ function mcp_abilities_generatepress_append_font_supplement( string $css, array 
 		$font['variants'] = array( $variant );
 		$rule             = rtrim( GeneratePress_Pro_Font_Library::get_font_face_rule( $font ) );
 		if ( ! str_ends_with( $rule, '}' ) ) {
-			return $css;
+			return '';
 		}
 
 		$faces .= substr( $rule, 0, -1 ) . "\tunicode-range: " . implode( ', ', $ranges ) . ";\n}\n";
 	}
 
 	if ( '' === $faces ) {
-		return $css;
+		return '';
 	}
 
-	return $css . "\n" . $faces . sprintf( ':root:lang(%s) { %s: "%s", %s; }', $language, $base_variable, $family, $base_family ) . "\n";
+	return "\n" . $faces . sprintf( ':root:lang(%s) { %s: "%s", %s; }', $language, $base_variable, $family, $base_family ) . "\n";
 }
-add_filter( 'generatepress_font_css', 'mcp_abilities_generatepress_append_font_supplement', 10, 2 );
