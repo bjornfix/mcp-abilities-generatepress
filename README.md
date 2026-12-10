@@ -9,7 +9,7 @@ Change the site's shared design through the same GeneratePress settings, Element
 
 **Stable tag:** 1.1.71
 
-**Tested up to:** WordPress 7.1
+**Tested up to:** WordPress 7.2
 
 **Requires:** WordPress 6.9 and PHP 8.0
 
