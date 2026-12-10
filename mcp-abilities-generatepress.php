@@ -3,7 +3,7 @@
  * Plugin Name: MCP Abilities - GeneratePress
  * Plugin URI: https://github.com/bjornfix/mcp-abilities-generatepress
  * Description: GeneratePress and GenerateBlocks abilities for MCP. Manage theme settings, elements, global styles, page meta, and caches.
- * Version: 1.1.70
+ * Version: 1.1.71
  * Author: basicus
  * Author URI: https://profiles.wordpress.org/basicus/
  * License: GPL-2.0+
@@ -186,6 +186,18 @@ function mcp_abilities_generatepress_default_element_meta_keys(): array {
 }
 
 /**
+ * Read content from the same field as GeneratePress for this Element type.
+ */
+function mcp_abilities_generatepress_read_element_content( WP_Post $post, string $element_type ): string {
+	if ( 'block' === $element_type ) {
+		return $post->post_content;
+	}
+
+	$content = get_post_meta( $post->ID, '_generate_element_content', true );
+	return is_string( $content ) && '' !== $content ? $content : $post->post_content;
+}
+
+/**
  * Idempotently persist one native GeneratePress Block Element.
  *
  * This is the owning PHP Interface used by the public ability and by local
@@ -327,13 +339,13 @@ function mcp_abilities_generatepress_upsert_block_element( array $input ): array
 		$post_data['ID'] = $existing->ID;
 		$action          = 'updated';
 	}
-	$post_id = wp_insert_post( $post_data, true );
+	$post_id = wp_insert_post( wp_slash( $post_data ), true );
 	if ( is_wp_error( $post_id ) ) {
 		return array( 'success' => false, 'message' => $post_id->get_error_message() );
 	}
 
 	foreach ( $meta_values as $meta_key => $meta_value ) {
-		update_post_meta( (int) $post_id, $meta_key, $meta_value );
+		update_post_meta( (int) $post_id, $meta_key, wp_slash( $meta_value ) );
 	}
 	foreach ( $absent_meta as $meta_key ) {
 		delete_post_meta( (int) $post_id, $meta_key );
@@ -6925,7 +6937,7 @@ function mcp_abilities_generatepress_register_abilities(): void {
 
 				foreach ( $query->posts as $post ) {
 					// Filter by element type in PHP to avoid slow meta_query
-					$element_type = get_post_meta( $post->ID, '_generate_element_type', true );
+					$element_type = (string) get_post_meta( $post->ID, '_generate_element_type', true );
 					if ( $filter_type !== '' && $element_type !== $filter_type ) {
 						continue;
 					}
@@ -6954,11 +6966,7 @@ function mcp_abilities_generatepress_register_abilities(): void {
 					}
 
 					if ( $include_content ) {
-						$content = get_post_meta( $post->ID, '_generate_element_content', true );
-						if ( '' === $content ) {
-							$content = $post->post_content;
-						}
-						$item['content'] = $content;
+						$item['content'] = mcp_abilities_generatepress_read_element_content( $post, $element_type );
 					}
 
 					$elements[] = $item;
@@ -7065,13 +7073,8 @@ function mcp_abilities_generatepress_register_abilities(): void {
 					$meta_keys = array_values( array_unique( $meta_keys ) );
 				}
 
-				$content = '';
-				if ( $include_content ) {
-					$content = get_post_meta( $post->ID, '_generate_element_content', true );
-					if ( '' === $content ) {
-						$content = $post->post_content;
-					}
-				}
+				$element_type = (string) get_post_meta( $post->ID, '_generate_element_type', true );
+				$content      = $include_content ? mcp_abilities_generatepress_read_element_content( $post, $element_type ) : '';
 
 				$meta = array();
 				if ( $include_meta ) {
@@ -7089,7 +7092,7 @@ function mcp_abilities_generatepress_register_abilities(): void {
 					'title'        => $post->post_title,
 					'status'       => $post->post_status,
 					'slug'         => $post->post_name,
-					'element_type' => get_post_meta( $post->ID, '_generate_element_type', true ),
+					'element_type' => $element_type,
 					'content'      => $content,
 					'post_content' => $include_content ? $post->post_content : '',
 					'meta'         => $meta,
@@ -7141,7 +7144,7 @@ function mcp_abilities_generatepress_register_abilities(): void {
 					),
 					'content' => array(
 						'type'        => 'string',
-						'description' => 'Element content (stored in _generate_element_content).',
+						'description' => 'Block markup or native Hook or Header content.',
 					),
 					'hook' => array(
 						'type'        => 'string',
@@ -7207,24 +7210,21 @@ function mcp_abilities_generatepress_register_abilities(): void {
 				$slug   = isset( $input['slug'] ) ? sanitize_title( $input['slug'] ) : '';
 				$content = isset( $input['content'] ) ? $input['content'] : '';
 
-				$post_id = wp_insert_post(
-					array(
-						'post_type'    => 'gp_elements',
-						'post_status'  => $status,
-						'post_title'   => $title,
-						'post_name'    => $slug,
-						'post_content' => $content,
-					),
-					true
+				$post_data = array(
+					'post_type'    => 'gp_elements',
+					'post_status'  => $status,
+					'post_title'   => $title,
+					'post_name'    => $slug,
+					'post_content' => $content,
 				);
+				$post_id = wp_insert_post( wp_slash( $post_data ), true );
 
 				if ( is_wp_error( $post_id ) ) {
 					return array( 'success' => false, 'message' => $post_id->get_error_message() );
 				}
 
-				// Update _generate_element_content meta - always set it when content is provided
-				if ( isset( $input['content'] ) && $input['content'] !== '' ) {
-					update_post_meta( $post_id, '_generate_element_content', $input['content'] );
+				if ( '' !== $content ) {
+					update_post_meta( $post_id, '_generate_element_content', wp_slash( $content ) );
 				}
 
 				if ( isset( $input['element_type'] ) ) {
@@ -7267,7 +7267,7 @@ function mcp_abilities_generatepress_register_abilities(): void {
 						if ( ! mcp_abilities_generatepress_is_allowed_meta_key( $meta_key ) ) {
 							continue;
 						}
-						update_post_meta( $post_id, $meta_key, $value );
+						update_post_meta( $post_id, $meta_key, wp_slash( $value ) );
 					}
 				}
 
@@ -7325,7 +7325,7 @@ function mcp_abilities_generatepress_register_abilities(): void {
 					),
 					'content' => array(
 						'type'        => 'string',
-						'description' => 'Element content (stored in _generate_element_content).',
+						'description' => 'Block markup or native Hook or Header content. Use an empty string to clear it.',
 					),
 					'hook' => array(
 						'type'        => 'string',
@@ -7406,15 +7406,14 @@ function mcp_abilities_generatepress_register_abilities(): void {
 				}
 
 				if ( count( $post_update ) > 1 ) {
-					$updated_post = wp_update_post( $post_update, true );
+					$updated_post = wp_update_post( wp_slash( $post_update ), true );
 					if ( is_wp_error( $updated_post ) ) {
 						return array( 'success' => false, 'message' => $updated_post->get_error_message() );
 					}
 				}
 
-				// Update _generate_element_content meta - always set it when content is provided
-				if ( array_key_exists( 'content', $input ) && $input['content'] !== '' ) {
-					update_post_meta( $post->ID, '_generate_element_content', $input['content'] );
+				if ( array_key_exists( 'content', $input ) ) {
+					update_post_meta( $post->ID, '_generate_element_content', wp_slash( $input['content'] ) );
 				}
 
 				if ( isset( $input['element_type'] ) ) {
@@ -7460,7 +7459,7 @@ function mcp_abilities_generatepress_register_abilities(): void {
 						if ( null === $value ) {
 							delete_post_meta( $post->ID, $meta_key );
 						} else {
-							update_post_meta( $post->ID, $meta_key, $value );
+							update_post_meta( $post->ID, $meta_key, wp_slash( $value ) );
 						}
 					}
 				}

@@ -3,7 +3,7 @@ Contributors: basicus
 Tags: mcp, generatepress, theme, ai, automation
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 1.1.70
+Stable tag: 1.1.71
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -55,6 +55,9 @@ For update notifications in WordPress, install [Devenia MCP Updater](https://dow
 4. Activate the plugin
 
 == Changelog ==
+
+= 1.1.71 =
+* Preserve backslashes when saving Elements and return the latest editor content for Block Elements.
 
 = 1.1.70 =
 * Add an opt-in mobile footer link for the native GeneratePress Back to Top control.
