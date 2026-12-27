@@ -38,10 +38,10 @@ final class MCP_Abilities_GeneratePress_Archive_Image_Links {
 		return self::name_link( $html, false );
 	}
 
-	/** Confine the replacement to the current archive item's own image-only link. */
+	/** Confine the replacement to the current loop item's own image-only link. */
 	private static function name_link( string $html, bool $theme_image ): string {
 		global $wp_query;
-		if ( '' === $html || is_admin() || ! in_the_loop() || ! is_main_query() || is_feed() || ! ( is_home() || is_archive() ) ) {
+		if ( '' === $html || is_admin() || ! in_the_loop() || ! is_main_query() || is_feed() || ! ( is_home() || is_archive() || ( $theme_image && is_search() ) ) ) {
 			return $html;
 		}
 

@@ -3,7 +3,7 @@ Contributors: basicus
 Tags: mcp, generatepress, theme, ai, automation
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.1.74
+Stable tag: 1.1.75
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -55,6 +55,9 @@ For update notifications in WordPress, install [Devenia MCP Updater](https://dow
 4. Activate the plugin
 
 == Changelog ==
+
+= 1.1.75 =
+* Use the result title for image-only featured links in GeneratePress search results. Preserve explicit labels.
 
 = 1.1.74 =
 * Use the post title for image-only links to posts in GeneratePress and GenerateBlocks archives. Preserve article images and media library descriptions.

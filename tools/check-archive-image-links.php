@@ -69,10 +69,11 @@ $category = '<div class="post-image">' . $link . "\n\t" . $image . "\n</a></div>
 $blog     = '<figure class="gb-block-image">' . $link . str_replace( 'attachment-medium wp-post-image', 'gb-image-local', $image ) . '</a><figcaption>Original caption</figcaption></figure>';
 $expected = 'Łódź &amp; Gdańsk – &quot;Ä&quot; س';
 
-foreach ( array( 'category' => $category, 'blog' => $blog ) as $view => $html ) {
+foreach ( array( 'category' => $category, 'search' => $category, 'blog' => $blog ) as $view => $html ) {
 	$options              = 'blog' === $view ? $attrs : null;
 	$wp_query->is_home    = 'blog' === $view;
-	$wp_query->is_archive = ! $wp_query->is_home;
+	$wp_query->is_archive = 'category' === $view;
+	$wp_query->is_search  = 'search' === $view;
 	$localized            = str_replace( 'Shared description', $expected, $html );
 	check_markup( $localized, $render_image( $html, $options ), $view . ' image takes the post title only' );
 	check_markup( $localized, $render_image( $localized, $options ), 'repeat render' );
@@ -117,10 +118,14 @@ foreach ( array( 'category' => $category, 'blog' => $blog ) as $view => $html ) 
 	$post->post_title     = $title;
 	$wp_query->is_home    = false;
 	$wp_query->is_archive = false;
+	$wp_query->is_search  = false;
 	$wp_query->is_single  = true;
 	check_markup( $html, $render_image( $html, $options ), 'article body' );
 	$wp_query->is_single = false;
 }
+$wp_query->is_search = true;
+check_markup( $blog, $render_image( $blog, $attrs ), 'embedded block in search results' );
+$wp_query->is_search = false;
 $wp_query->is_home = true;
 $other_image = str_replace( 'wp-post-image', 'site-logo', $category );
 check_markup( $other_image, $render_image( $other_image ), 'unrelated theme image' );

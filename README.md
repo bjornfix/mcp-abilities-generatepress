@@ -2,12 +2,12 @@
 
 Change the site's shared design through the same GeneratePress settings, Elements and GenerateBlocks Global Styles that WordPress editors use. Ask an authenticated assistant to inspect the current design, make a specific change and read it back.
 
-[![Release 1.1.74](https://img.shields.io/badge/release-1.1.74-blue.svg)](https://downloads.devenia.com/mcp-abilities-generatepress.zip)
+[![Release 1.1.75](https://img.shields.io/badge/release-1.1.75-blue.svg)](https://downloads.devenia.com/mcp-abilities-generatepress.zip)
 [![License: GPL v2 or later](https://img.shields.io/badge/license-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress 6.9+](https://img.shields.io/badge/WordPress-6.9%2B-blue.svg)](https://wordpress.org/)
 [![PHP 8.0+](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://www.php.net/)
 
-**Stable tag:** 1.1.74
+**Stable tag:** 1.1.75
 
 **Tested up to:** WordPress 7.2
 
@@ -170,6 +170,10 @@ For update notifications in WordPress, install [Devenia MCP Updater](https://dow
 Download the [plugin ZIP](https://downloads.devenia.com/mcp-abilities-generatepress.zip). In WordPress, open **Plugins → Add New → Upload Plugin**, select the ZIP, install it and activate it. Configure the required theme, optional premium features and authenticated MCP connection, then verify discovery.
 
 ## Recent Changes
+
+### 1.1.75
+
+- In GeneratePress search results, screen readers now announce the result title when the featured image is the only link content. Explicit labels stay in place.
 
 ### 1.1.74
 
