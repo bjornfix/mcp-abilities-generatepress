@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name: MCP Abilities - GeneratePress
- * Plugin URI: https://github.com/bjornfix/mcp-abilities-generatepress
+ * Plugin URI: https://devenia.com/plugins/mcp-abilities-generatepress/
  * Description: GeneratePress and GenerateBlocks abilities for MCP. Manage theme settings, elements, global styles, page meta, and caches.
- * Version: 1.1.73
+ * Version: 1.1.74
  * Author: basicus
  * Author URI: https://profiles.wordpress.org/basicus/
  * License: GPL-2.0+
- * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires at least: 6.9
  * Requires PHP: 8.0
  *
@@ -30,6 +30,8 @@ require_once __DIR__ . '/includes/class-generateblocks-grid-projection.php';
 MCP_Abilities_GeneratePress_GenerateBlocks_Grid_Projection::register();
 require_once __DIR__ . '/includes/class-generateblocks-card-projection.php';
 MCP_Abilities_GeneratePress_GenerateBlocks_Card_Projection::register();
+require_once __DIR__ . '/includes/class-archive-image-links.php';
+MCP_Abilities_GeneratePress_Archive_Image_Links::register();
 require_once __DIR__ . '/includes/class-generateblocks-content-save-guard.php';
 MCP_Abilities_GeneratePress_GenerateBlocks_Content_Save_Guard::register();
 require_once __DIR__ . '/includes/class-generateblocks-overlay-projection.php';
